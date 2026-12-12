@@ -1,0 +1,4 @@
+-std=gnu++23
+-Iinclude
+-Ithird_party/ac-library
+-Ithird_party/cpp-dump
