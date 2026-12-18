@@ -1,4 +1,5 @@
 -std=gnu++23
+-Wshadow
 -Iinclude
 -Ithird_party/ac-library
 -Ithird_party/cpp-dump
