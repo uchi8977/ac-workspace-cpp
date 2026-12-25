@@ -102,3 +102,32 @@ int main() {
     assert(s[4] == 7);
 }
 ```
+
+## `fraction.hpp`
+
+`#include "procon/fraction.hpp"` で読み込む。この指定なら `sub` の `oj-bundle` がヘッダーを提出コードに展開する。`Fraction` は既約分数を `long long` の分子・分母で保持する。分母は常に正で、ゼロは `0/1` になる。四則演算の中間値と大小比較の交差積には `__int128` を使う。
+
+| API | 引数・条件 | 戻り値・動作 | 使用例 | 時間 / 領域 |
+| --- | --- | --- | --- | --- |
+| `Fraction()` / `Fraction(n)` | `n` は `long long`。 | `0/1` または `n/1`。 | `Fraction{3}` → `3/1` | $O(1)$ / $O(1)$ |
+| `Fraction(n, d)` | `n` と `d` は `long long`。`d == 0` なら `std::domain_error`。 | `n/d` を約分して分母を正にする。約分・符号調整後の分子か分母が範囲外なら `std::overflow_error`。 | `Fraction{2, -4}` → `-1/2` | $O(\log(D+2))$ / $O(1)$ |
+| `numerator()` / `denominator()` | なし。 | 既約分数の分子・分母を `long long` で返す。 | `Fraction{2, 4}.denominator()` → `2` | $O(1)$ / $O(1)$ |
+| `==`, `!=`, `<`, `<=`, `>`, `>=`, `<=>` | 両辺は `Fraction`。 | 分数の値を厳密に比較する。通常の比較は `bool`、`<=>` は `std::strong_ordering`。 | `Fraction{1, 3} < Fraction{1, 2}` → `true` | $O(1)$ / $O(1)$ |
+| `-a` | `a` は `Fraction`。 | 符号を反転した `Fraction`。分子が範囲外なら `std::overflow_error`。 | `-Fraction{1, 3}` → `-1/3` | $O(1)$ / $O(1)$ |
+| `+`, `-`, `*`, `/` | 両辺は `Fraction`。ゼロ除算は `std::domain_error`。 | 演算結果を `Fraction` で返す。約分・符号調整後の分子か分母が範囲外なら `std::overflow_error`。 | `Fraction{1, 3} + Fraction{1, 6}` → `1/2` | $O(\log(D+2))$ / $O(1)$ |
+| `+=`, `-=`, `*=`, `/=` | 両辺は `Fraction`。例外の条件は四則演算と同じ。 | 左辺に演算結果を代入し、`Fraction&` を返す。 | `a += Fraction{1, 6}` | $O(\log(D+2))$ / $O(1)$ |
+| `operator<<` | 出力ストリームと `Fraction`。 | `分子/分母` の形式で出力し、ストリームへの参照を返す。 | `std::cout << Fraction{2}` → `2/1` | $O(1+L)$ / $O(1)$ |
+
+- $D$ は約分前の分母の絶対値。$L$ は出力文字数。
+
+```cpp
+#include "procon/fraction.hpp"
+#include <iostream>
+
+int main() {
+    const Fraction a{1, 3};
+    const Fraction b{2, 12};
+    static_assert(Fraction{1, 3} == Fraction{2, 6});
+    std::cout << a + b << '\n';  // 1/2
+}
+```
